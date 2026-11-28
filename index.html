@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playtime.com | عداد وقت اللاعبين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070312;
+            --neon-pink: #ff007f;
+            --neon-cyan: #00f3ff;
+            --neon-lime: #39ff14;
+            --neon-purple: #b537f2;
+            --glass-bg: rgba(20, 10, 45, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(255, 0, 127, 0.25), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(0, 243, 255, 0.25), transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(181, 55, 242, 0.15), transparent 60%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .brand-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4.2rem);
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-lime));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 25px rgba(0, 243, 255, 0.4);
+        }
+
+        .brand-sub {
+            color: #d0c4ff;
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 2px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 35px;
+            box-shadow: 0 0 40px rgba(181, 55, 242, 0.35);
+            transition: all 0.4s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* مرحلة اختيار المنصة */
+        .step-title {
+            text-align: center;
+            font-size: 1.7rem;
+            font-weight: 900;
+            margin-bottom: 25px;
+            color: #fff;
+            text-shadow: 0 0 12px var(--neon-purple);
+        }
+
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .platform-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 35px 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .platform-card.ps:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 35px rgba(0, 243, 255, 0.5), inset 0 0 20px rgba(0, 243, 255, 0.2);
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        .platform-card.pc:hover {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 35px rgba(255, 0, 127, 0.5), inset 0 0 20px rgba(255, 0, 127, 0.2);
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        .icon-box {
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 20px;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ps .icon-box {
+            background: linear-gradient(135deg, #00439c, var(--neon-cyan));
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+        }
+
+        .pc .icon-box {
+            background: linear-gradient(135deg, #8a004f, var(--neon-pink));
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.6);
+        }
+
+        .platform-card h3 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .platform-card p {
+            color: #c2b8e8;
+            font-size: 0.95rem;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* مرحلة تسجيل الدخول */
+        .login-box {
+            max-width: 480px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .selected-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: rgba(0, 243, 255, 0.15);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #e4dcff;
+        }
+
+        .neon-input {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(10, 5, 25, 0.85);
+            color: #fff;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+            direction: ltr;
+            text-align: center;
+        }
+
+        .neon-input:focus {
+            border-color: var(--neon-lime);
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.4);
+        }
+
+        .error-msg {
+            color: #ff4d6d;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            font-weight: 700;
+            min-height: 22px;
+        }
+
+        .btn-neon {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #070312;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-lime));
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(57, 255, 20, 0.5);
+            transition: 0.3s;
+        }
+
+        .btn-neon:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 35px rgba(0, 243, 255, 0.8);
+        }
+
+        .btn-back {
+            background: transparent;
+            border: none;
+            color: #b8a9e8;
+            margin-top: 15px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            text-decoration: underline;
+        }
+
+        /* مرحلة التايمر والسجل */
+        .dashboard-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-tag {
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 0.9rem;
+        }
+
+        .user-id {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--neon-cyan);
+            direction: ltr;
+        }
+
+        .btn-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 0, 85, 0.18);
+            border: 2px solid #ff0055;
+            color: #ff4d88;
+            padding: 10px 20px;
+            border-radius: 14px;
+            font-weight: 900;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.3);
+        }
+
+        .btn-logout:hover {
+            background: #ff0055;
+            color: #fff;
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.8);
+            transform: scale(1.05);
+        }
+
+        .timer-display-box {
+            background: rgba(5, 2, 18, 0.9);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 24px;
+            padding: 35px 20px;
+            text-align: center;
+            box-shadow: 0 0 35px rgba(0, 243, 255, 0.3), inset 0 0 25px rgba(181, 55, 242, 0.25);
+            margin-bottom: 35px;
+        }
+
+        .timer-label {
+            color: var(--neon-lime);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .timer-clock {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.3rem, 7vw, 4.5rem);
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-pink);
+            direction: ltr;
+            display: inline-flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .ms-part {
+            font-size: clamp(1.4rem, 4vw, 2.5rem);
+            color: var(--neon-lime);
+            text-shadow: 0 0 15px var(--neon-lime);
+        }
+
+        .timer-units {
+            display: flex;
+            justify-content: center;
+            gap: 45px;
+            margin-top: 8px;
+            color: #a899d6;
+            font-size: 0.9rem;
+            direction: ltr;
+        }
+
+        /* سجل الأوقات */
+        .history-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--neon-pink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-left: 5px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-right: 4px solid var(--neon-lime);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history-time {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: var(--neon-lime);
+            direction: ltr;
+        }
+
+        .history-meta {
+            font-size: 0.9rem;
+            color: #d0c4ff;
+        }
+
+        .empty-history {
+            text-align: center;
+            color: #8f80bf;
+            padding: 20px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="brand-header">
+        <div class="brand-logo">Playtime.com</div>
+        <div class="brand-sub">منصة تتبع وقت اللعب الاحترافية للاعبين</div>
+    </header>
+
+    <main class="container">
+        <!-- المرحلة 1: اختيار نوع اللاعب -->
+        <section id="step-platform">
+            <h2 class="step-title">اختر منصتك للبدء</h2>
+            <div class="platform-grid">
+                <div class="platform-card ps" onclick="selectPlatform('PlayStation (كونسول)')">
+                    <div class="icon-box">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="6" y1="12" x2="10" y2="12"></line>
+                            <line x1="8" y1="10" x2="8" y2="14"></line>
+                            <line x1="15" y1="13" x2="15.01" y2="13"></line>
+                            <line x1="18" y1="11" x2="18.01" y2="11"></line>
+                            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+                        </svg>
+                    </div>
+                    <h3>لاعب كونسول PS</h3>
+                    <p>مخصص لعشاق أجهزة البلاي ستيشن</p>
+                    <div class="badges">
+                        <span class="badge">PS5</span>
+                        <span class="badge">PS4</span>
+                    </div>
+                </div>
+
+                <div class="platform-card pc" onclick="selectPlatform('PC (Steam / Xbox)')">
+                    <div class="icon-box">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                    </div>
+                    <h3>لاعب حاسبة PC</h3>
+                    <p>مخصص للاعبي الحاسوب ومنصاته</p>
+                    <div class="badges">
+                        <span class="badge">Steam</span>
+                        <span class="badge">Xbox PC</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- المرحلة 2: تسجيل الدخول السريع -->
+        <section id="step-login" class="hidden">
+            <div class="login-box">
+                <div class="selected-badge" id="chosen-platform-label">المنصة المختارة</div>
+                <h2 class="step-title">تسجيل الدخول السريع</h2>
+                <p style="color:#c2b8e8; margin-bottom:20px;">أدخل بريدك الإلكتروني أو رقم هاتفك العراقي مباشرة (بدون كلمة مرور أو رمز تحقق)</p>
+                
+                <div class="input-group">
+                    <label for="user-identifier">البريد الإلكتروني أو رقم الهاتف العراقي:</label>
+                    <input type="text" id="user-identifier" class="neon-input" placeholder="07701234567 أو gamer@email.com">
+                    <div class="error-msg" id="login-error"></div>
+                </div>
+
+                <button class="btn-neon" onclick="handleLogin()">دخول وبدء التايمر 🚀</button>
+                <br>
+                <button class="btn-back" onclick="goBackToPlatform()">← تغيير المنصة</button>
+            </div>
+        </section>
+
+        <!-- المرحلة 3: التايمر الحي وسجل الجلسات -->
+        <section id="step-dashboard" class="hidden">
+            <div class="dashboard-top">
+                <div class="user-info">
+                    <span class="user-tag" id="dash-platform">PS</span>
+                    <span class="user-id" id="dash-user">07700000000</span>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()" title="تسجيل الخروج وحفظ الوقت">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>تسجيل خروج</span>
+                </button>
+            </div>
+
+            <div class="timer-display-box">
+                <div class="timer-label">● جاري احتساب وقت اللعب الآن</div>
+                <div class="timer-clock">
+                    <span id="minutes">00</span>:<span id="seconds">00</span>.<span id="centiseconds" class="ms-part">00</span>
+                </div>
+                <div class="timer-units">
+                    <span>دقيقة</span>
+                    <span>ثانية</span>
+                    <span>جزء الثانية</span>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <h3>📜 سجل أوقات اللعب المحفوظة</h3>
+                <div class="history-list" id="history-list">
+                    <div class="empty-history">لا توجد جلسات محفوظة بعد. اضغط على "تسجيل خروج" لحفظ جلستك الحالية!</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let selectedPlatform = '';
+        let currentUser = '';
+        let timerInterval = null;
+        let startTime = 0;
+
+        function selectPlatform(platform) {
+            selectedPlatform = platform;
+            document.getElementById('chosen-platform-label').textContent = 'الفئة: ' + platform;
+            document.getElementById('step-platform').classList.add('hidden');
+            document.getElementById('step-login').classList.remove('hidden');
+            document.getElementById('login-error').textContent = '';
+            document.getElementById('user-identifier').focus();
+        }
+
+        function goBackToPlatform() {
+            document.getElementById('step-login').classList.add('hidden');
+            document.getElementById('step-platform').classList.remove('hidden');
+        }
+
+        function validateIdentifier(val) {
+            const cleaned = val.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            // يقبل أرقام العراق مثل 077xxxxxxxx أو +96477xxxxxxxx أو 009647xxxxxxxx
+            const iraqiPhoneRegex = /^(?:\+964|00964|0)?7[3-9]\d{8}$/;
+            return emailRegex.test(cleaned) || iraqiPhoneRegex.test(cleaned.replace(/\s+/g, ''));
+        }
+
+        function handleLogin() {
+            const input = document.getElementById('user-identifier').value.trim();
+            const errorEl = document.getElementById('login-error');
+
+            if (!validateIdentifier(input)) {
+                errorEl.textContent = 'يرجى إدخال بريد إلكتروني صحيح أو رقم هاتف عراقي صحيح (مثال: 07701234567)';
+                return;
+            }
+
+            errorEl.textContent = '';
+            currentUser = input;
+
+            document.getElementById('dash-platform').textContent = selectedPlatform;
+            document.getElementById('dash-user').textContent = currentUser;
+
+            document.getElementById('step-login').classList.add('hidden');
+            document.getElementById('step-dashboard').classList.remove('hidden');
+
+            renderHistory();
+            startTimer();
+        }
+
+        function startTimer() {
+            startTime = performance.now();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                const elapsed = performance.now() - startTime;
+                const totalSeconds = Math.floor(elapsed / 1000);
+                const mins = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                const centis = Math.floor((elapsed % 1000) / 10);
+
+                document.getElementById('minutes').textContent = String(mins).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(secs).padStart(2, '0');
+                document.getElementById('centiseconds').textContent = String(centis).padStart(2, '0');
+            }, 30);
+        }
+
+        function handleLogout() {
+            clearInterval(timerInterval);
+
+            const mins = document.getElementById('minutes').textContent;
+            const secs = document.getElementById('seconds').textContent;
+            const centis = document.getElementById('centiseconds').textContent;
+            const recordedTime = `${mins}:${secs}.${centis}`;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ar-IQ', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+
+            saveRecord({
+                user: currentUser,
+                platform: selectedPlatform,
+                duration: recordedTime,
+                date: dateStr
+            });
+
+            // إعادة التعيين والعودة للبداية
+            document.getElementById('minutes').textContent = '00';
+            document.getElementById('seconds').textContent = '00';
+            document.getElementById('centiseconds').textContent = '00';
+            document.getElementById('user-identifier').value = '';
+
+            document.getElementById('step-dashboard').classList.add('hidden');
+            document.getElementById('step-platform').classList.remove('hidden');
+        }
+
+        function saveRecord(record) {
+            const records = JSON.parse(localStorage.getItem('playtime_records') || '[]');
+            records.unshift(record);
+            localStorage.setItem('playtime_records', JSON.stringify(records));
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            const records = JSON.parse(localStorage.getItem('playtime_records') || '[]');
+
+            if (records.length === 0) {
+                listEl.innerHTML = '<div class="empty-history">لا توجد جلسات محفوظة بعد. اضغط على "تسجيل خروج" لحفظ جلستك الحالية!</div>';
+                return;
+            }
+
+            listEl.innerHTML = records.map(item => `
+                <div class="history-item">
+                    <div>
+                        <div style="font-weight:700; color:#fff;">${item.platform} — <span style="color:var(--neon-cyan); direction:ltr; display:inline-block;">${item.user}</span></div>
+                        <div class="history-meta">📅 تاريخ الحفظ: ${item.date}</div>
+                    </div>
+                    <div class="history-time">⏱ ${item.duration}</div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
